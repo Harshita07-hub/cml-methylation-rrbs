@@ -1,0 +1,7 @@
+raw_data/
+reference/
+results/
+logs/
+*.bam
+*.bai
+*.cov.gz
