@@ -14,7 +14,6 @@ for f in *_RRBS.sorted.bam; do
     bismark_methylation_extractor \
         --comprehensive \
         --cytosine_report \
-        --CX \
         --buffer_size 3G \
         --genome_folder "$GENOME_DIR" \
         --gzip \
