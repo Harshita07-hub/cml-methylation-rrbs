@@ -9,7 +9,6 @@
 - [x] methylKit DMR analysis (5 pairwise comparisons, 1000bp tiles)
 - [x] Global methylation trend (control/CP/AP/BC)
 - [x] Sample clustering, PCA, heatmap
-- [ ] Gene annotation + GO pathway enrichment (in progress)
-- [ ] Longitudinal validation (P1-P4 patients)
+- [x] Gene annotation + GO pathway enrichment (complete, 6/10 comparisons with significant GO terms)- [ ] Longitudinal validation (P1-P4 patients)
 - [ ] BCR/ABL correlation analysis
 - [ ] Manuscript writing
