@@ -1,0 +1,37 @@
+sample_id	ena_run	patient_id	age	sex	tissue_source	disease_stage	timepoint	bcr_abl_pct	therapy_at_sampling	is_longitudinal_patient	notes	file_path
+BMA_RRBS.sorted	ERR1227470	CTRL_4	25	f	BM	control	NA	NA	NA	no	healthy control, DNA only (Control#4)	results/cov_fixed/BMA_RRBS.sorted.fixed.cov.gz
+BMB_RRBS.sorted	ERR1227471	CTRL_5	58	f	BM	control	NA	NA	NA	no	healthy control, DNA only (Control#5)	results/cov_fixed/BMB_RRBS.sorted.fixed.cov.gz
+NPB1_RRBS.sorted	ERR1227472	CTRL_1	35	m	PB	control	NA	NA	NA	no	healthy control (Control#1)	results/cov_fixed/NPB1_RRBS.sorted.fixed.cov.gz
+NPB2_RRBS.sorted	ERR1227473	CTRL_2	43	f	PB	control	NA	NA	NA	no	healthy control (Control#2)	results/cov_fixed/NPB2_RRBS.sorted.fixed.cov.gz
+NPB3_RRBS.sorted	ERR1227474	CTRL_3	23	f	PB	control	NA	NA	NA	no	healthy control (Control#3)	results/cov_fixed/NPB3_RRBS.sorted.fixed.cov.gz
+P10_AP_RRBS.sorted	ERR1227475	P10	27	f	BM	AP	NA	85.9	No	no	treatment-naive at sampling; Imatinib started 17.06.2009 (after)	results/cov_fixed/P10_AP_RRBS.sorted.fixed.cov.gz
+P11_AP_RRBS.sorted	ERR1227476	P11	55	m	BM	AP	NA	23.5	Hydroxyurea	no	on hydroxyurea at sampling; Imatinib started 13.03.2003 (after)	results/cov_fixed/P11_AP_RRBS.sorted.fixed.cov.gz
+P12_BC_RRBS.sorted	ERR1227477	P12	45	m	BM	BC	NA	8.8	No	no	treatment-naive at sampling; complex karyotype; Imatinib after 20.01.2003	results/cov_fixed/P12_BC_RRBS.sorted.fixed.cov.gz
+P13_BC_RRBS.sorted	ERR1227478	P13	47	f	BM	BC	NA	35	No	no	treatment-naive at sampling; complex karyotype; Imatinib after 25.07.2006	results/cov_fixed/P13_BC_RRBS.sorted.fixed.cov.gz
+P14_CP_RRBS.sorted	ERR1227479	P14	61	f	BM	CP	NA	63.3	No	no	treatment-naive at sampling; Imatinib after 22.11.2004	results/cov_fixed/P14_CP_RRBS.sorted.fixed.cov.gz
+P15_CP_RRBS.sorted	ERR1227480	P15	55	m	BM	CP	NA	76.9	No	no	treatment-naive at sampling; Imatinib after 14.03.2012	results/cov_fixed/P15_CP_RRBS.sorted.fixed.cov.gz
+P16_CP_RRBS.sorted	ERR1227481	P16	29	m	BM	CP	NA	58.9	No	no	treatment-naive at sampling; Imatinib after 15.03.2005	results/cov_fixed/P16_CP_RRBS.sorted.fixed.cov.gz
+P17_CP_RRBS.sorted	ERR1227482	P17	67	f	BM	CP	NA	100	No	no	treatment-naive at sampling; Imatinib after 06.05.2009	results/cov_fixed/P17_CP_RRBS.sorted.fixed.cov.gz
+P18_CP_RRBS.sorted	ERR1227483	P18	64	m	BM	CP	NA	21.5	No	no	treatment-naive at sampling; karyotype failed (no growth); Imatinib after 21.05.2002	results/cov_fixed/P18_CP_RRBS.sorted.fixed.cov.gz
+P19_CP_RRBS.sorted	ERR1227484	P19	30	f	BM	CP	NA	60	Hydroxyurea	no	on hydroxyurea at sampling; Imatinib started 09.11.2006 (after)	results/cov_fixed/P19_CP_RRBS.sorted.fixed.cov.gz
+P1_AP_BM_RRBS.sorted	ERR1227485	P1	24	m	BM	AP	3	80.6	Imatinib	yes	same patient as P1_CP1_PB/P1_CP2_PB/P1_CP_BM/P1_AP_PB; ON Imatinib at this sampling (progression-on-therapy)	results/cov_fixed/P1_AP_BM_RRBS.sorted.fixed.cov.gz
+P1_AP_PB_RRBS.sorted	ERR1227486	P1	24	m	PB	AP	3	87.6	Imatinib	yes	same patient, PB counterpart of P1_AP_BM; ON Imatinib at sampling	results/cov_fixed/P1_AP_PB_RRBS.sorted.fixed.cov.gz
+P1_CP1_PB_RRBS.sorted	ERR1227487	P1	18	m	PB	CP	1	70.5	No	yes	first CP timepoint, patient P1; treatment-naive	results/cov_fixed/P1_CP1_PB_RRBS.sorted.fixed.cov.gz
+P1_CP2_PB_RRBS.sorted	ERR1227488	P1	23	m	PB	CP	2	68.1	No	yes	second CP timepoint, patient P1; treatment-naive (still pre-Imatinib)	results/cov_fixed/P1_CP2_PB_RRBS.sorted.fixed.cov.gz
+P1_CP_BM_RRBS.sorted	ERR1227489	P1	18	m	BM	CP	1	68.2	No	yes	BM sample paired with P1_CP1_PB (same approx timepoint); treatment-naive	results/cov_fixed/P1_CP_BM_RRBS.sorted.fixed.cov.gz
+P20_CP_RRBS.sorted	ERR1227490	P20	45	f	BM	CP	NA	48	No	no	treatment-naive at sampling; Imatinib after 20.05.2006	results/cov_fixed/P20_CP_RRBS.sorted.fixed.cov.gz
+P21_CP_RRBS.sorted	ERR1227491	P21	51	m	BM	CP	NA	25.2	No	no	treatment-naive at sampling; Imatinib after 22.03.2003	results/cov_fixed/P21_CP_RRBS.sorted.fixed.cov.gz
+P22_CP_RRBS.sorted	ERR1227492	P22	64	m	PB	CP	NA	14.4	No	no	treatment-naive at sampling; Imatinib after 12.03.2003	results/cov_fixed/P22_CP_RRBS.sorted.fixed.cov.gz
+P23_CP_RRBS.sorted	ERR1227493	P23	29	f	BM	CP	NA	76.1	No	no	treatment-naive at sampling; Imatinib after 05/2012	results/cov_fixed/P23_CP_RRBS.sorted.fixed.cov.gz
+P2_BC_RRBS.sorted	ERR1227494	P2	26	m	PB	BC	2	22.6	Imatinib	yes	same patient as P2_CP; ON Imatinib at this sampling (progression-on-therapy)	results/cov_fixed/P2_BC_RRBS.sorted.fixed.cov.gz
+P2_CP_RRBS.sorted	ERR1227495	P2	22	m	PB	CP	1	NA	No	yes	same patient as P2_BC; treatment-naive; BCR/ABL% not determined	results/cov_fixed/P2_CP_RRBS.sorted.fixed.cov.gz
+P3_BC_RRBS.sorted	ERR1227496	P3	69	f	PB	BC	2	90.1	HAM	yes	same patient as P3_CP; ON HAM chemo at this sampling (progression-on-therapy)	results/cov_fixed/P3_BC_RRBS.sorted.fixed.cov.gz
+P3_CP_RRBS.sorted	ERR1227497	P3	68	f	PB	CP	1	76.2	No	yes	same patient as P3_BC; treatment-naive	results/cov_fixed/P3_CP_RRBS.sorted.fixed.cov.gz
+P4_BC_RRBS.sorted	ERR1227498	P4	33	m	BM	BC	2	41.1	Imatinib	yes	same patient as P4_CP; ON Imatinib at this sampling (progression-on-therapy)	results/cov_fixed/P4_BC_RRBS.sorted.fixed.cov.gz
+P4_CP_RRBS.sorted	ERR1227499	P4	31	m	BM	CP	1	84.6	Hydroxyurea	yes	same patient as P4_BC; on hydroxyurea (not Imatinib) at this sampling	results/cov_fixed/P4_CP_RRBS.sorted.fixed.cov.gz
+P5_BC_BM_RRBS.sorted	ERR1227500	P5	74	f	BM	BC	NA	78	Depocyte	no	same patient as P5_BC_PB, same stage, tissue-pair only (NOT longitudinal); on Depocyte at sampling	results/cov_fixed/P5_BC_BM_RRBS.sorted.fixed.cov.gz
+P5_BC_PB_RRBS.sorted	ERR1227501	P5	74	f	PB	BC	NA	78	Depocyte	no	same patient as P5_BC_BM, same stage, tissue-pair only (NOT longitudinal); on Depocyte at sampling	results/cov_fixed/P5_BC_PB_RRBS.sorted.fixed.cov.gz
+P6_CP_RRBS.sorted	ERR1227502	P6	66	m	PB	CP	NA	52	No	no	treatment-naive at sampling; Imatinib after 12.01.2007	results/cov_fixed/P6_CP_RRBS.sorted.fixed.cov.gz
+P7_BC_RRBS.sorted	ERR1227503	P7	37	m	PB	BC	NA	76.1	No	no	treatment-naive at sampling; Imatinib after 24.06.2005	results/cov_fixed/P7_BC_RRBS.sorted.fixed.cov.gz
+P8_BC_RRBS.sorted	ERR1227504	P8	67	m	BM	BC	NA	29.4	No	no	treatment-naive at sampling; Imatinib after 15.10.2004	results/cov_fixed/P8_BC_RRBS.sorted.fixed.cov.gz
+P9_AP_RRBS.sorted	ERR1227505	P9	35	m	BM	AP	NA	75.3	No	no	treatment-naive at sampling; Imatinib after 03/2009	results/cov_fixed/P9_AP_RRBS.sorted.fixed.cov.gz
