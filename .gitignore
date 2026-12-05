@@ -1,9 +1,30 @@
 raw_data/
 reference/
-results/
 logs/
 *.bam
 *.bai
 *.cov.gz
 .RData
 .Rhistory
+
+# Results: ignore everything by default, then allow specific folders
+results/*
+!results/methylkit/
+!results/summary/
+!results/figures/
+
+# Inside methylkit, only allow DMR and DMR_annotated (not raw cov/DMC working files)
+results/methylkit/*
+!results/methylkit/DMR/
+!results/methylkit/DMR_annotated/
+
+results/methylkit/DMR/*
+!results/methylkit/DMR/*.tsv
+
+results/methylkit/DMR_annotated/*
+!results/methylkit/DMR_annotated/*.tsv
+!results/methylkit/DMR_annotated/*.csv
+
+!results/summary/*.tsv
+!results/figures/*.png
+!results/figures/*.tsv

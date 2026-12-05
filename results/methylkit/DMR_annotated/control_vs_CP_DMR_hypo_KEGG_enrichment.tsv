@@ -1,0 +1,2 @@
+category	subcategory	ID	Description	GeneRatio	BgRatio	RichFactor	FoldEnrichment	zScore	pvalue	p.adjust	qvalue	geneID	Count
+Organismal Systems	Immune system	hsa04658	Th1 and Th2 cell differentiation	3/14	91/8668	0.032967032967033	20.4113029827316	7.48682445347364	0.000374731008837078	0.0326015977688258	0.0323452028680425	4772/5588/55534	3

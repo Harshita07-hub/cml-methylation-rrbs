@@ -1,0 +1,2 @@
+category	subcategory	ID	Description	GeneRatio	BgRatio	RichFactor	FoldEnrichment	zScore	pvalue	p.adjust	qvalue	geneID	Count
+Organismal Systems	Endocrine system	hsa04926	Relaxin signaling pathway	3/12	130/8668	0.0230769230769231	16.6692307692308	6.70205017767971	0.000656854598390056	0.0459798218873039	0.0331884428660239	2788/2786/1282	3

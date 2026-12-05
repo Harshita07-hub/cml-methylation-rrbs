@@ -1,0 +1,5 @@
+category	subcategory	ID	Description	GeneRatio	BgRatio	RichFactor	FoldEnrichment	zScore	pvalue	p.adjust	qvalue	geneID	Count
+Organismal Systems	Immune system	hsa04662	B cell receptor signaling pathway	1/2	81/8668	0.0123456790123457	53.5061728395062	7.2122736352309	0.0186031767937929	0.0287634743095941	NA	933	1
+Organismal Systems	Immune system	hsa04640	Hematopoietic cell lineage	1/2	93/8668	0.010752688172043	46.6021505376344	6.71660467785225	0.0213443478541444	0.0287634743095941	NA	933	1
+Organismal Systems	Immune system	hsa04657	IL-17 signaling pathway	1/2	94/8668	0.0106382978723404	46.1063829787234	6.67959673830615	0.0215726057321955	0.0287634743095941	NA	5597	1
+Environmental Information Processing	Signaling molecules and interaction	hsa04514	Cell adhesion molecule (CAM) interaction	1/2	155/8668	0.00645161290322581	27.9612903225806	5.14523552011916	0.0354459939038587	0.0354459939038587	NA	933	1
