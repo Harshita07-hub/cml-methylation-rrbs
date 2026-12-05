@@ -5,3 +5,5 @@ logs/
 *.bam
 *.bai
 *.cov.gz
+.RData
+.Rhistory
