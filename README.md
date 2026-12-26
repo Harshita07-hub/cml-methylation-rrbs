@@ -41,24 +41,24 @@ Scripts are in [`scripts/`](scripts/) and are numbered in run order.
 
 ### Part 1: Prepare the data
 
-**Step 1. Sort the BAM files** (`01_sort_bams.sh`)
+**Step 1. Sort the BAM files** (`01_sort_bams.sh`)<br>
 A BAM file holds sequencing reads that are already aligned to the genome. This step sorts the reads by position with samtools and creates an index, so that later tools can find any region quickly.
 
-**Step 2. Check quality** (`02_bam_qc.sh`)
+**Step 2. Check quality** (`02_bam_qc.sh`)<br>
 Checks that each BAM file is complete, and records the total reads and the percentage that mapped to the genome. All 36 files passed. The files use hg19 with chromosome names like `1`, not `chr1`.
 
-**Step 3. Extract methylation** (`03_methylation_extraction.sh`)
+**Step 3. Extract methylation** (`03_methylation_extraction.sh`)<br>
 Bismark reads each file and counts, at every CpG site, how many reads are methylated and how many are not. Only CpG sites are used, because most methylation in human blood cells occurs there.
 
-**Step 4. Fix duplicate positions** (manual step)
+**Step 4. Fix duplicate positions** (manual step)<br>
 Some Bismark coverage files listed the same CpG position more than once. The coverage files were rebuilt from the read-level calls for all 36 samples and checked against them, with 0 mismatches. See the [notes](docs/duplicate_investigation.md).
 
-**Step 5. Keep the main chromosomes** (manual step)
+**Step 5. Keep the main chromosomes** (manual step)<br>
 Only chromosomes 1-22 and X were kept. Mitochondrial DNA and unplaced fragments were removed.
 
 ### Part 2: Find methylation differences
 
-**Step 6. Compare single CpG sites** (`04_dmc_single_comparison.R`)
+**Step 6. Compare single CpG sites** (`04_dmc_single_comparison.R`)<br>
 methylKit compares two disease stages at a time:
 
 1. Keep sites covered by at least 10 reads, and remove the top 0.1% with unusually high coverage.
@@ -66,38 +66,38 @@ methylKit compares two disease stages at a time:
 3. Keep only sites found in every sample of the comparison.
 4. Report sites with a difference of at least 25 percentage points and q < 0.01.
 
-**Step 7. Compare regions** (`05_dmr_single_comparison.R`)
+**Step 7. Compare regions** (`05_dmr_single_comparison.R`)<br>
 Uses the same filters and cutoffs as Step 6, but groups CpGs into 1,000 bp windows with at least 3 covered CpGs each. A change across a whole region is usually more reliable than a change at one site.
 
-**Step 8. Compare overall methylation** (`06_global_methylation_trend.R`)
+**Step 8. Compare overall methylation** (`06_global_methylation_trend.R`)<br>
 Calculates one overall methylation percentage per sample, then compares the stages with Wilcoxon tests.
 
 ### Part 3: Understand what the regions mean
 
-**Step 9. Find genes and pathways** (`07_annotate_and_enrich.R`)
+**Step 9. Find genes and pathways** (`07_annotate_and_enrich.R`)<br>
 Links each region to its nearest gene, then tests whether those genes share a biological function (GO) or pathway (KEGG). The script saved here is an earlier version: it does not include the KEGG test or the 10 kb distance limit used for the saved results.
 
-**Step 10. Check promoters and CpG islands** (`08_promoter_cpgisland_check.R`)
+**Step 10. Check promoters and CpG islands** (`08_promoter_cpgisland_check.R`)<br>
 Marks regions that overlap a promoter (2,000 bp before to 200 bp after a gene start) or a CpG island. Methylation in these places is more likely to affect gene activity.
 
-**Step 11. Combine the enrichment results** (`09_consolidate_enrichment.R`)
+**Step 11. Combine the enrichment results** (`09_consolidate_enrichment.R`)<br>
 Puts all GO and KEGG results into one table. Results are marked low confidence if they come from fewer than 20 input genes or from a single gene.
 
-**Step 12. Add gene names** (`10_annotate_gene_symbols.R`)
+**Step 12. Add gene names** (`10_annotate_gene_symbols.R`)<br>
 Changes gene ID numbers into readable names, such as `7490` to *WT1*. It also marks developmental gene families that are often methylated in cancer.
 
-**Step 13. Look up selected genes** (`11_scan_target_genes_across_comparisons.R`)
+**Step 13. Look up selected genes** (`11_scan_target_genes_across_comparisons.R`)<br>
 Checks in which comparisons genes of interest, such as *IRX1* and *WT1*, appear.
 
 ### Part 4: Look at the samples as a whole
 
-**Step 14. Group similar samples** (`12_clustering_heatmap.R`)
+**Step 14. Group similar samples** (`12_clustering_heatmap.R`)<br>
 Uses CpGs found in all 36 samples to draw a clustering tree, a PCA plot and a heatmap of the 500 most variable CpGs.
 
-**Step 15. Test stage against tissue** (`13_permanova_variance.R`)
+**Step 15. Test stage against tissue** (`13_permanova_variance.R`)<br>
 Some samples are bone marrow and some are blood. PERMANOVA measures how much of the variation comes from disease stage and how much from tissue. It needs the output of Step 14.
 
-**Step 16. Follow the same patients over time** (`14_longitudinal_validation.R`)
+**Step 16. Follow the same patients over time** (`14_longitudinal_validation.R`)<br>
 Takes the top 20 regions with higher methylation in BC than CP, and checks how they change within patients P1-P4.
 
 ## How to run it
