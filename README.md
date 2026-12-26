@@ -1,118 +1,106 @@
-# CML RRBS Methylation Analysis (E-MTAB-4341)
+# Genome-wide DNA Methylation Analysis of CML Progression (RRBS, E-MTAB-4341)
 
-Chronic myeloid leukemia (CML) is a blood cancer that can move through three stages: chronic phase (CP), accelerated phase (AP) and blast crisis (BC). This project asks how DNA methylation changes along the way.
+A reanalysis of reduced representation bisulfite sequencing (RRBS) data from 36 samples, covering the progression of chronic myeloid leukemia (CML) from chronic phase to blast crisis. The workflow runs from aligned reads to differential methylation, functional annotation and within-patient analysis.
 
-It reanalyses and extends the reduced representation bisulfite sequencing (RRBS) data from Heller et al. (2016).
+## Highlights
 
-**Main result:** methylation mostly increases by blast crisis. Compared with healthy controls, 380 regions gained methylation and 41 lost it.
+- **Blast crisis is dominated by hypermethylation:** 380 of 421 differentially methylated regions (90%) between controls and blast crisis gained methylation.
+- **Disease stage, not tissue source, is associated with the methylation profile:** stage explains 13.8% of the variance (p = 0.001) and tissue 2.8% (p = 0.37).
+- **The same direction appears within patients:** average methylation of the top progression-associated regions increased in all four patients with samples from more than one stage.
+- **Developmental genes are recurrently affected,** including *WT1* and the *IRX* family.
+
+## Background
+
+CML is a myeloproliferative neoplasm driven by the BCR::ABL1 fusion gene, which results from the t(9;22) translocation. It can progress from chronic phase (CP) through accelerated phase (AP) to blast crisis (BC), an aggressive stage that resembles acute leukemia. BCR::ABL1 starts the disease, but progression involves further genetic and epigenetic changes.
+
+DNA methylation is one such epigenetic mechanism. Increased methylation at promoter CpG islands is often associated with gene silencing, including silencing of tumor suppressor genes. This project addresses three questions:
+
+1. How does DNA methylation change across the stages of CML?
+2. Which genes and pathways are associated with these changes?
+3. Are the changes also seen when the same patient is followed over time?
+
+## Dataset and study design
 
 | | |
 |---|---|
-| **Dataset** | ArrayExpress E-MTAB-4341 |
+| **Source** | ArrayExpress E-MTAB-4341, Heller et al. (2016) |
 | **Samples** | 36 samples from 28 individuals (23 patients, 5 healthy donors) |
-| **Sequencing** | Single-end RRBS |
-| **Reference genome** | hg19 (GRCh37), Ensembl-style chromosome names (no `chr` prefix) |
-
-## Key terms
-
-| Term | Simple meaning |
-|---|---|
-| DNA methylation | A small chemical tag on DNA that can help switch genes off |
-| CpG site | A place where C is followed by G in the DNA; most tags are found here |
-| RRBS | A method that measures methylation in the CpG-rich parts of the genome |
-| Hypermethylated / hypomethylated | More / less methylation than the group it is compared with |
-| DMC / DMR | A single CpG site / a 1,000 bp region with a clear methylation difference |
-| q-value | A p-value corrected for running many tests |
-
-## Samples
+| **Assay** | Single-end RRBS, which enriches for CpG-rich regions of the genome |
+| **Reference genome** | hg19 (GRCh37), Ensembl-style chromosome names |
 
 | Stage | Samples | Individuals | Bone marrow | Peripheral blood |
 |---|---|---|---|---|
 | Control | 5 | 5 | 2 | 3 |
-| Chronic phase (CP) | 17 | 15 | 11 | 6 |
-| Accelerated phase (AP) | 5 | 4 | 4 | 1 |
-| Blast crisis (BC) | 9 | 8 | 5 | 4 |
+| CP | 17 | 15 | 11 | 6 |
+| AP | 5 | 4 | 4 | 1 |
+| BC | 9 | 8 | 5 | 4 |
 
-Patients P1-P4 were sampled at more than one stage, so they count once in each stage they appear in. Full details are in [`metadata/sample_sheet.tsv`](metadata/sample_sheet.tsv).
+Patients P1-P4 were sampled at more than one stage and are counted once in each. Clinical and sample information is in [`metadata/sample_sheet.tsv`](metadata/sample_sheet.tsv).
 
-## How the analysis was done, step by step
+Five pairwise comparisons were performed: Control vs CP, CP vs AP, AP vs BC, CP vs BC and Control vs BC.
 
-Scripts are in [`scripts/`](scripts/) and are numbered in run order.
+## Methods
 
-### Part 1: Prepare the data
+### 1. Preprocessing and quality control
 
-**Step 1. Sort the BAM files** (`01_sort_bams.sh`)<br>
-A BAM file holds sequencing reads that are already aligned to the genome. This step sorts the reads by position with samtools and creates an index, so that later tools can find any region quickly.
+**1.1 Sorting and indexing** (`01_sort_bams.sh`)<br>
+Aligned reads were sorted by genomic coordinate and indexed with samtools, as required for efficient access to specific regions.
 
-**Step 2. Check quality** (`02_bam_qc.sh`)<br>
-Checks that each BAM file is complete, and records the total reads and the percentage that mapped to the genome. All 36 files passed. The files use hg19 with chromosome names like `1`, not `chr1`.
+**1.2 Alignment quality control** (`02_bam_qc.sh`)<br>
+File integrity was tested with `samtools quickcheck`, and mapping statistics were collected with `samtools flagstat`. All 36 files passed. BAM headers were used to confirm the genome build and chromosome naming, which must match the annotation used later.
 
-**Step 3. Extract methylation** (`03_methylation_extraction.sh`)<br>
-Bismark reads each file and counts, at every CpG site, how many reads are methylated and how many are not. Only CpG sites are used, because most methylation in human blood cells occurs there.
+**1.3 Methylation calling** (`03_methylation_extraction.sh`)<br>
+Bismark was used to count methylated and unmethylated reads at each cytosine. The analysis was restricted to CpG context, where almost all DNA methylation occurs in differentiated human cells.
 
-**Step 4. Fix duplicate positions** (manual step)<br>
-Some Bismark coverage files listed the same CpG position more than once. The coverage files were rebuilt from the read-level calls for all 36 samples and checked against them, with 0 mismatches. See the [notes](docs/duplicate_investigation.md).
+**1.4 Correction of duplicate coordinates** (manual step)<br>
+Quality checks showed duplicate CpG coordinates in the coverage files, traced to `bismark2bedGraph`. Coverage was rebuilt from the read-level CpG calls for all 36 samples and validated with 0 mismatches. Left uncorrected, duplicates could distort coverage and downstream statistics. See the [investigation notes](docs/duplicate_investigation.md).
 
-**Step 5. Keep the main chromosomes** (manual step)<br>
-Only chromosomes 1-22 and X were kept. Mitochondrial DNA and unplaced fragments were removed.
+**1.5 Chromosome filtering** (manual step)<br>
+Only chromosomes 1-22 and X were retained. Mitochondrial DNA and unplaced scaffolds were excluded.
 
-### Part 2: Find methylation differences
+### 2. Differential methylation analysis
 
-**Step 6. Compare single CpG sites** (`04_dmc_single_comparison.R`)<br>
-methylKit compares two disease stages at a time:
+**2.1 Differentially methylated CpGs, DMCs** (`04_dmc_single_comparison.R`)<br>
+Each comparison was analysed with methylKit:
 
-1. Keep sites covered by at least 10 reads, and remove the top 0.1% with unusually high coverage.
-2. Normalize coverage so that samples are comparable.
-3. Keep only sites found in every sample of the comparison.
-4. Report sites with a difference of at least 25 percentage points and q < 0.01.
+| Step | Setting | Reason |
+|---|---|---|
+| Minimum coverage | 10 reads | Methylation percentages are unreliable at low depth |
+| Maximum coverage | Remove above the 99.9th percentile | Very high coverage can indicate PCR bias |
+| Normalization | Coverage normalized between samples | Reduces the effect of sequencing depth |
+| Site selection | CpGs covered in all samples of the comparison | Every site is tested on the same samples |
+| Significance | Difference of at least 25 percentage points and q < 0.01 | Requires both a large effect and statistical support |
 
-**Step 7. Compare regions** (`05_dmr_single_comparison.R`)<br>
-Uses the same filters and cutoffs as Step 6, but groups CpGs into 1,000 bp windows with at least 3 covered CpGs each. A change across a whole region is usually more reliable than a change at one site.
+**2.2 Differentially methylated regions, DMRs** (`05_dmr_single_comparison.R`)<br>
+The same filters and thresholds were applied to non-overlapping 1,000 bp windows containing at least 3 covered CpGs. Neighbouring CpGs tend to have similar methylation, so combining them reduces noise and gives regions that are easier to interpret than single sites.
 
-**Step 8. Compare overall methylation** (`06_global_methylation_trend.R`)<br>
-Calculates one overall methylation percentage per sample, then compares the stages with Wilcoxon tests.
+**2.3 Global methylation** (`06_global_methylation_trend.R`)<br>
+A coverage-weighted methylation level was calculated for each sample. Stages were compared with the Wilcoxon rank-sum test, a non-parametric test suited to small groups.
 
-### Part 3: Understand what the regions mean
+### 3. Functional annotation
 
-**Step 9. Find genes and pathways** (`07_annotate_and_enrich.R`)<br>
-Links each region to its nearest gene, then tests whether those genes share a biological function (GO) or pathway (KEGG). The script saved here is an earlier version: it does not include the KEGG test or the 10 kb distance limit used for the saved results.
+**3.1 Gene annotation and enrichment** (`07_annotate_and_enrich.R`)<br>
+Each DMR was assigned to its nearest gene. clusterProfiler was then used to test for over-represented Gene Ontology (GO) biological processes and KEGG pathways, with Benjamini-Hochberg correction. Genes within 10 kb of a DMR were used for enrichment. The script in this repository is an earlier version without the KEGG step and the 10 kb filter; the saved results include both.
 
-**Step 10. Check promoters and CpG islands** (`08_promoter_cpgisland_check.R`)<br>
-Marks regions that overlap a promoter (2,000 bp before to 200 bp after a gene start) or a CpG island. Methylation in these places is more likely to affect gene activity.
+**3.2 Regulatory context** (`08_promoter_cpgisland_check.R`)<br>
+DMRs were tested for overlap with promoters (2,000 bp upstream to 200 bp downstream of the transcription start site) and CpG islands. Regions overlapping both are the strongest candidates for an effect on gene expression.
 
-**Step 11. Combine the enrichment results** (`09_consolidate_enrichment.R`)<br>
-Puts all GO and KEGG results into one table. Results are marked low confidence if they come from fewer than 20 input genes or from a single gene.
+**3.3 Summarizing enrichment results** (`09_consolidate_enrichment.R`, `10_annotate_gene_symbols.R`)<br>
+Results from all comparisons were combined, and Entrez IDs were converted to gene symbols. Terms based on fewer than 20 input genes or on a single gene were flagged as low confidence. Terms containing developmental transcription factor families were also flagged, because these genes are commonly hypermethylated in many cancers.
 
-**Step 12. Add gene names** (`10_annotate_gene_symbols.R`)<br>
-Changes gene ID numbers into readable names, such as `7490` to *WT1*. It also marks developmental gene families that are often methylated in cancer.
+**3.4 Recurrence of selected genes** (`11_scan_target_genes_across_comparisons.R`)<br>
+Genes of interest, including *WT1* and the *IRX* family, were searched for across all comparisons.
 
-**Step 13. Look up selected genes** (`11_scan_target_genes_across_comparisons.R`)<br>
-Checks in which comparisons genes of interest, such as *IRX1* and *WT1*, appear.
+### 4. Cohort-level and longitudinal analysis
 
-### Part 4: Look at the samples as a whole
+**4.1 Clustering and dimensionality reduction** (`12_clustering_heatmap.R`)<br>
+Hierarchical clustering (correlation distance, Ward's method) and principal component analysis (PCA) were performed on CpGs covered in all 36 samples. The 500 most variable CpGs were shown as a heatmap.
 
-**Step 14. Group similar samples** (`12_clustering_heatmap.R`)<br>
-Uses CpGs found in all 36 samples to draw a clustering tree, a PCA plot and a heatmap of the 500 most variable CpGs.
+**4.2 Sources of variation** (`13_permanova_variance.R`)<br>
+Because the cohort contains both bone marrow and blood, tissue source is a potential confounder. PERMANOVA (Bray-Curtis distance, 999 permutations) was used to estimate the variance explained by stage and tissue, each adjusted for the other. Patient identity was left out because 28 individuals across 36 samples leave too few degrees of freedom.
 
-**Step 15. Test stage against tissue** (`13_permanova_variance.R`)<br>
-Some samples are bone marrow and some are blood. PERMANOVA measures how much of the variation comes from disease stage and how much from tissue. It needs the output of Step 14.
-
-**Step 16. Follow the same patients over time** (`14_longitudinal_validation.R`)<br>
-Takes the top 20 regions with higher methylation in BC than CP, and checks how they change within patients P1-P4.
-
-## How to run it
-
-1. Change the project path to your own folder: `project_root` in the R scripts that define it, and `~/CML_RRBS_EMTAB4341` in the shell scripts.
-2. Run the scripts in number order. Run `04` and `05` once for each comparison:
-
-   ```bash
-   Rscript scripts/04_dmc_single_comparison.R control BC
-   Rscript scripts/05_dmr_single_comparison.R control BC
-   ```
-
-3. Run `10` and `11` from the main project folder.
-
-**Tools:** samtools, Bismark, and R with methylKit, GenomicRanges, clusterProfiler, TxDb.Hsapiens.UCSC.hg19.knownGene, org.Hs.eg.db, AnnotationDbi, AnnotationHub, vegan, pheatmap, ggplot2, dplyr and data.table.
+**4.3 Within-patient analysis** (`14_longitudinal_validation.R`)<br>
+The 20 most significant hypermethylated DMRs from CP vs BC were measured in each sample from patients P1-P4. Each patient acts as their own control, which reduces the effect of differences between individuals.
 
 ## Results
 
@@ -124,7 +112,7 @@ Global methylation differs between control and BC (Wilcoxon p = 0.002), control 
 
 ### Differential methylation
 
-The table counts sites (DMC) and regions (DMR) that passed the cutoffs in Steps 6 and 7. Hyper and hypo describe the second group compared with the first.
+Hypermethylated (hyper) and hypomethylated (hypo) refer to the second group relative to the first.
 
 | Comparison | Hyper DMC | Hypo DMC | Hyper DMR | Hypo DMR |
 |---|---|---|---|---|
@@ -134,15 +122,15 @@ The table counts sites (DMC) and regions (DMR) that passed the cutoffs in Steps 
 | CP vs BC | 467 | 107 | 147 | 6 |
 | Control vs BC | 1456 | 484 | 380 | 41 |
 
-In the early comparisons (Control vs CP, CP vs AP), hypomethylated CpGs outnumber hypermethylated ones, while region counts are roughly balanced. All three BC comparisons are mainly hypermethylated at both levels.
+In the early comparisons (Control vs CP, CP vs AP), hypomethylated CpGs outnumber hypermethylated ones, while region counts are roughly balanced. All three BC comparisons are mainly hypermethylated at both levels, which suggests that the largest methylation changes occur at the transition to blast crisis.
 
 **Compared with the original study:** the direction agrees. Heller et al. report about 600 differentially methylated CpGs in CP and about 6,500 in BC against controls, mostly with increased methylation. This analysis finds 427 and 1,940. The counts are not directly comparable, because processing and filtering may differ.
 
-### Stage explains more variance than tissue
+### Sample-level variation
 
 ![Top 500 most variable CpGs](results/figures/top_variable_CpG_heatmap.png)
 
-In a PERMANOVA, disease stage explains 13.8% of the variance (p = 0.001) and tissue source 2.8% (p = 0.37). Most of the variance (83.4%) is explained by neither. See also the [PCA](results/figures/sample_pca.pdf) and [dendrogram](results/figures/sample_clustering_dendrogram.pdf).
+Disease stage explains 13.8% of the variance (p = 0.001) and tissue source 2.8% (p = 0.37). Most of the variance (83.4%) is explained by neither, which points to substantial differences between individual samples. In the PCA, the two AP samples from patient P1 separate from the rest of the cohort. See the [PCA](results/figures/sample_pca.pdf) and [dendrogram](results/figures/sample_clustering_dendrogram.pdf).
 
 ### Genes and pathways
 
@@ -156,11 +144,11 @@ In a PERMANOVA, disease stage explains 13.8% of the variance (p = 0.001) and tis
 
 All enrichment results, with low-confidence terms flagged, are in [`results/summary/`](results/summary/).
 
-### Within-patient trend
+### Within-patient changes
 
 ![Methylation within patients P1-P4](results/figures/longitudinal_validation_plot.png)
 
-Mean methylation across the top 20 CP vs BC hypermethylated regions rises with progression in all four patients.
+Mean methylation across the 20 selected regions increased with progression in all four patients.
 
 | Patient | CP | Later stage | Therapy at CP | Therapy at later stage |
 |---|---|---|---|---|
@@ -171,14 +159,40 @@ Mean methylation across the top 20 CP vs BC hypermethylated regions rises with p
 
 ## Limitations
 
-- **Therapy:** all four longitudinal patients were on different treatment at the later stage, so therapy and progression cannot be separated.
-- **Not independent validation:** the 20 regions came from the CP vs BC comparison, which included samples from these same patients.
-- **Repeated samples:** some patients contribute more than one sample, but the group tests treat samples as independent. The tests also do not adjust for extra variation between samples (overdispersion). Significance may therefore be overstated.
-- **Small groups:** AP has only 5 samples from 4 patients and should be treated as exploratory.
-- **Gene assignment:** regions are linked to the nearest gene. Without expression data, this does not show regulation.
-- **Enrichment:** gene sets with fewer than 5 genes were skipped, and several others are small.
+- **Treatment effects:** all four longitudinal patients were on different treatment at the later stage, so the effects of therapy and progression cannot be separated.
+- **Selection of longitudinal regions:** the 20 regions were chosen from a comparison that included these same patients. The within-patient result is therefore supportive evidence, not independent validation.
+- **Non-independent samples:** some patients contributed more than one sample, but the group tests treat all samples as independent.
+- **Overdispersion:** the methylKit tests were run without overdispersion correction, so significance may be overstated.
+- **Sample size:** AP includes only 5 samples from 4 patients, so its results are exploratory.
+- **Gene assignment:** nearest-gene annotation does not prove regulation. Gene expression data would be needed to test functional effects.
+- **Cell composition:** the samples contain mixed cell types. Part of the signal may reflect the increase in immature cells during progression.
 
-## Folder structure
+## Future work
+
+- Repeat the differential analysis with overdispersion correction and tissue source as a covariate.
+- Select longitudinal regions without using patients P1-P4, to obtain an independent test.
+- Integrate RNA-seq data to identify genes where methylation and expression change together.
+
+## Reproducing the analysis
+
+1. Set the project path to your own folder: `project_root` in the R scripts that define it, and `~/CML_RRBS_EMTAB4341` in the shell scripts.
+2. Run the scripts in numerical order, including the two manual steps after `03`. Run `04` and `05` once for each comparison:
+
+   ```bash
+   Rscript scripts/04_dmc_single_comparison.R control BC
+   Rscript scripts/05_dmr_single_comparison.R control BC
+   ```
+
+3. Run `10` and `11` from the project root. Script `13` requires the output of `12`.
+
+| Purpose | Tools |
+|---|---|
+| Read processing | samtools, Bismark |
+| Differential methylation | methylKit |
+| Annotation and enrichment | GenomicRanges, clusterProfiler, AnnotationHub, AnnotationDbi, org.Hs.eg.db, TxDb.Hsapiens.UCSC.hg19.knownGene |
+| Statistics and visualization | vegan, pheatmap, ggplot2, dplyr, data.table |
+
+## Repository structure
 
 ```text
 ├── docs/                    Notes on the duplicate-coordinate fix
