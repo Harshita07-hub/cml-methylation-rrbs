@@ -1,8 +1,10 @@
 # CML RRBS Methylation Analysis (E-MTAB-4341)
 
-DNA methylation changes across the stages of chronic myeloid leukemia (CML), from healthy controls to blast crisis. This project reanalyses and extends the reduced representation bisulfite sequencing (RRBS) data from Heller et al. (2016).
+Chronic myeloid leukemia (CML) is a blood cancer that can move through three stages: chronic phase (CP), accelerated phase (AP) and blast crisis (BC). This project asks how DNA methylation changes along the way.
 
-**Main result:** hypermethylation dominates in blast crisis. Control vs BC gives 380 hypermethylated and 41 hypomethylated regions.
+It reanalyses and extends the reduced representation bisulfite sequencing (RRBS) data from Heller et al. (2016).
+
+**Main result:** methylation mostly increases by blast crisis. Compared with healthy controls, 380 regions gained methylation and 41 lost it.
 
 | | |
 |---|---|
@@ -10,6 +12,17 @@ DNA methylation changes across the stages of chronic myeloid leukemia (CML), fro
 | **Samples** | 36 samples from 28 individuals (23 patients, 5 healthy donors) |
 | **Sequencing** | Single-end RRBS |
 | **Reference genome** | hg19 (GRCh37), Ensembl-style chromosome names (no `chr` prefix) |
+
+## Key terms
+
+| Term | Simple meaning |
+|---|---|
+| DNA methylation | A small chemical tag on DNA that can help switch genes off |
+| CpG site | A place where C is followed by G in the DNA; most tags are found here |
+| RRBS | A method that measures methylation in the CpG-rich parts of the genome |
+| Hypermethylated / hypomethylated | More / less methylation than the group it is compared with |
+| DMC / DMR | A single CpG site / a 1,000 bp region with a clear methylation difference |
+| q-value | A p-value corrected for running many tests |
 
 ## Samples
 
@@ -22,6 +35,85 @@ DNA methylation changes across the stages of chronic myeloid leukemia (CML), fro
 
 Patients P1-P4 were sampled at more than one stage, so they count once in each stage they appear in. Full details are in [`metadata/sample_sheet.tsv`](metadata/sample_sheet.tsv).
 
+## How the analysis was done, step by step
+
+Scripts are in [`scripts/`](scripts/) and are numbered in run order.
+
+### Part 1: Prepare the data
+
+**Step 1. Sort the BAM files** (`01_sort_bams.sh`)
+A BAM file holds sequencing reads that are already aligned to the genome. This step sorts the reads by position with samtools and creates an index, so that later tools can find any region quickly.
+
+**Step 2. Check quality** (`02_bam_qc.sh`)
+Checks that each BAM file is complete, and records the total reads and the percentage that mapped to the genome. All 36 files passed. The files use hg19 with chromosome names like `1`, not `chr1`.
+
+**Step 3. Extract methylation** (`03_methylation_extraction.sh`)
+Bismark reads each file and counts, at every CpG site, how many reads are methylated and how many are not. Only CpG sites are used, because most methylation in human blood cells occurs there.
+
+**Step 4. Fix duplicate positions** (manual step)
+Some Bismark coverage files listed the same CpG position more than once. The coverage files were rebuilt from the read-level calls for all 36 samples and checked against them, with 0 mismatches. See the [notes](docs/duplicate_investigation.md).
+
+**Step 5. Keep the main chromosomes** (manual step)
+Only chromosomes 1-22 and X were kept. Mitochondrial DNA and unplaced fragments were removed.
+
+### Part 2: Find methylation differences
+
+**Step 6. Compare single CpG sites** (`04_dmc_single_comparison.R`)
+methylKit compares two disease stages at a time:
+
+1. Keep sites covered by at least 10 reads, and remove the top 0.1% with unusually high coverage.
+2. Normalize coverage so that samples are comparable.
+3. Keep only sites found in every sample of the comparison.
+4. Report sites with a difference of at least 25 percentage points and q < 0.01.
+
+**Step 7. Compare regions** (`05_dmr_single_comparison.R`)
+Uses the same filters and cutoffs as Step 6, but groups CpGs into 1,000 bp windows with at least 3 covered CpGs each. A change across a whole region is usually more reliable than a change at one site.
+
+**Step 8. Compare overall methylation** (`06_global_methylation_trend.R`)
+Calculates one overall methylation percentage per sample, then compares the stages with Wilcoxon tests.
+
+### Part 3: Understand what the regions mean
+
+**Step 9. Find genes and pathways** (`07_annotate_and_enrich.R`)
+Links each region to its nearest gene, then tests whether those genes share a biological function (GO) or pathway (KEGG). The script saved here is an earlier version: it does not include the KEGG test or the 10 kb distance limit used for the saved results.
+
+**Step 10. Check promoters and CpG islands** (`08_promoter_cpgisland_check.R`)
+Marks regions that overlap a promoter (2,000 bp before to 200 bp after a gene start) or a CpG island. Methylation in these places is more likely to affect gene activity.
+
+**Step 11. Combine the enrichment results** (`09_consolidate_enrichment.R`)
+Puts all GO and KEGG results into one table. Results are marked low confidence if they come from fewer than 20 input genes or from a single gene.
+
+**Step 12. Add gene names** (`10_annotate_gene_symbols.R`)
+Changes gene ID numbers into readable names, such as `7490` to *WT1*. It also marks developmental gene families that are often methylated in cancer.
+
+**Step 13. Look up selected genes** (`11_scan_target_genes_across_comparisons.R`)
+Checks in which comparisons genes of interest, such as *IRX1* and *WT1*, appear.
+
+### Part 4: Look at the samples as a whole
+
+**Step 14. Group similar samples** (`12_clustering_heatmap.R`)
+Uses CpGs found in all 36 samples to draw a clustering tree, a PCA plot and a heatmap of the 500 most variable CpGs.
+
+**Step 15. Test stage against tissue** (`13_permanova_variance.R`)
+Some samples are bone marrow and some are blood. PERMANOVA measures how much of the variation comes from disease stage and how much from tissue. It needs the output of Step 14.
+
+**Step 16. Follow the same patients over time** (`14_longitudinal_validation.R`)
+Takes the top 20 regions with higher methylation in BC than CP, and checks how they change within patients P1-P4.
+
+## How to run it
+
+1. Change the project path to your own folder: `project_root` in the R scripts that define it, and `~/CML_RRBS_EMTAB4341` in the shell scripts.
+2. Run the scripts in number order. Run `04` and `05` once for each comparison:
+
+   ```bash
+   Rscript scripts/04_dmc_single_comparison.R control BC
+   Rscript scripts/05_dmr_single_comparison.R control BC
+   ```
+
+3. Run `10` and `11` from the main project folder.
+
+**Tools:** samtools, Bismark, and R with methylKit, GenomicRanges, clusterProfiler, TxDb.Hsapiens.UCSC.hg19.knownGene, org.Hs.eg.db, AnnotationDbi, AnnotationHub, vegan, pheatmap, ggplot2, dplyr and data.table.
+
 ## Results
 
 ### Global methylation
@@ -32,7 +124,7 @@ Global methylation differs between control and BC (Wilcoxon p = 0.002), control 
 
 ### Differential methylation
 
-Thresholds: methylation difference of at least 25 percentage points and q < 0.01. DMC = single CpG; DMR = 1,000 bp region. Hyper and hypo describe the second group relative to the first.
+The table counts sites (DMC) and regions (DMR) that passed the cutoffs in Steps 6 and 7. Hyper and hypo describe the second group compared with the first.
 
 | Comparison | Hyper DMC | Hypo DMC | Hyper DMR | Hypo DMR |
 |---|---|---|---|---|
@@ -81,48 +173,10 @@ Mean methylation across the top 20 CP vs BC hypermethylated regions rises with p
 
 - **Therapy:** all four longitudinal patients were on different treatment at the later stage, so therapy and progression cannot be separated.
 - **Not independent validation:** the 20 regions came from the CP vs BC comparison, which included samples from these same patients.
-- **Repeated samples:** some patients contribute more than one sample, but the group tests treat samples as independent. No overdispersion correction was applied either, so significance may be overstated.
+- **Repeated samples:** some patients contribute more than one sample, but the group tests treat samples as independent. The tests also do not adjust for extra variation between samples (overdispersion). Significance may therefore be overstated.
 - **Small groups:** AP has only 5 samples from 4 patients and should be treated as exploratory.
 - **Gene assignment:** regions are linked to the nearest gene. Without expression data, this does not show regulation.
 - **Enrichment:** gene sets with fewer than 5 genes were skipped, and several others are small.
-
-## Pipeline
-
-Scripts are in [`scripts/`](scripts/), numbered in run order.
-
-| Script | Purpose |
-|---|---|
-| `01_sort_bams.sh` | Sort and index BAM files |
-| `02_bam_qc.sh` | Check BAM integrity and mapping |
-| `03_methylation_extraction.sh` | Extract CpG methylation with Bismark |
-| *(manual step)* | Rebuild coverage files to fix [duplicate coordinates](docs/duplicate_investigation.md) |
-| *(manual step)* | Keep chromosomes 1-22 and X |
-| `04_dmc_single_comparison.R` | Single-CpG differential methylation |
-| `05_dmr_single_comparison.R` | Region-level differential methylation |
-| `06_global_methylation_trend.R` | Global methylation by stage |
-| `07_annotate_and_enrich.R` | Nearest-gene annotation and enrichment |
-| `08_promoter_cpgisland_check.R` | Promoter and CpG island overlap |
-| `09_consolidate_enrichment.R` | Combine and flag enrichment results |
-| `10_annotate_gene_symbols.R` | Convert Entrez IDs to gene symbols |
-| `11_scan_target_genes_across_comparisons.R` | Look up selected genes in every comparison |
-| `12_clustering_heatmap.R` | Clustering, PCA and heatmap |
-| `13_permanova_variance.R` | Variance explained by stage and tissue (needs output from 12) |
-| `14_longitudinal_validation.R` | Within-patient trends |
-
-### Running it
-
-1. Set `project_root` at the top of each R script that defines it, and the `~/CML_RRBS_EMTAB4341` paths in the shell scripts, to your own folder.
-2. Run scripts 04 and 05 once per comparison, for example:
-
-   ```bash
-   Rscript scripts/05_dmr_single_comparison.R control BC
-   ```
-
-3. Run scripts 10 and 11 from the project root.
-
-**Tools:** samtools, Bismark, and R with methylKit, GenomicRanges, clusterProfiler, TxDb.Hsapiens.UCSC.hg19.knownGene, org.Hs.eg.db, AnnotationDbi, AnnotationHub, vegan, pheatmap, ggplot2, dplyr and data.table.
-
-**Known gap:** `07_annotate_and_enrich.R` is an earlier version. It does not include the KEGG step or the 10 kb distance filter used for the saved results.
 
 ## Folder structure
 
