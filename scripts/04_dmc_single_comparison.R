@@ -1,5 +1,5 @@
-# methylkit_single_comparison.R
-# Usage (Linux terminal se): Rscript methylkit_single_comparison.R control CP
+# 04_dmc_single_comparison.R
+# Usage (Linux terminal se): Rscript 04_dmc_single_comparison.R control CP
 #
 # WHY separate runs per comparison: RAM ko control mein rakhne ke liye, har
 # comparison apni khud ki fresh R process mein chalta hai, isliye memory

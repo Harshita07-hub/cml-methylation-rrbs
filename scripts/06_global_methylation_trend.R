@@ -1,5 +1,5 @@
-# 05_global_methylation_trend.R
-# Usage: Rscript 05_global_methylation_trend.R
+# 06_global_methylation_trend.R
+# Usage: Rscript 06_global_methylation_trend.R
 
 project_root <- "/home/qsbrp2022/CML_RRBS_EMTAB4341"
 

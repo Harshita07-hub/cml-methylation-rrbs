@@ -1,5 +1,5 @@
-# 11_permanova_variance.R
-# Usage: Rscript 11_permanova_variance.R
+# 13_permanova_variance.R
+# Usage: Rscript 13_permanova_variance.R
 #
 # Quantifies how much of the methylation variance is explained by
 # disease_stage vs tissue_source, using PERMANOVA.

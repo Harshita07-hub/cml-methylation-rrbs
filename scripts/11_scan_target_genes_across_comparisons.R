@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 09_scan_target_genes_across_comparisons.R
+# 11_scan_target_genes_across_comparisons.R
 #
 # Purpose:
 #   Check kaha-kaha ye specific genes (IRX1, IRX2, IRX3, PAX8, WT1, NPHS1,

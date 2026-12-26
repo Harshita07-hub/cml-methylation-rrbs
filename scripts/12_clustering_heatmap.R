@@ -1,5 +1,5 @@
-# 09_clustering_heatmap.R
-# Usage: Rscript 09_clustering_heatmap.R
+# 12_clustering_heatmap.R
+# Usage: Rscript 12_clustering_heatmap.R
 #
 # Runs ONCE across all 36 samples together (not per-comparison) — this is
 # a cohort-level overview step, similar to Figure 1/2 style plots in papers

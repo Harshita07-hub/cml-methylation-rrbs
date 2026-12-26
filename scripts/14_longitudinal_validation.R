@@ -1,11 +1,12 @@
-# 07_longitudinal_validation.R
-# Usage: Rscript 07_longitudinal_validation.R
+# 14_longitudinal_validation.R
+# Usage: Rscript 14_longitudinal_validation.R
 
 project_root <- "/home/qsbrp2022/CML_RRBS_EMTAB4341"
 
 suppressMessages({
   library(data.table)
   library(ggplot2)
+  library(dplyr)
 })
 
 meta <- read.delim(file.path(project_root, "metadata", "sample_sheet.tsv"), stringsAsFactors = FALSE)
@@ -13,13 +14,11 @@ cov_dir <- file.path(project_root, "results", "cov_canonical")
 dmr_dir <- file.path(project_root, "results", "methylkit", "DMR")
 fig_dir <- file.path(project_root, "results", "figures")
 
-# --- STEP 1: Load top DMRs from the main CP-vs-BC comparison ---
 top_dmrs <- read.delim(file.path(dmr_dir, "CP_vs_BC_DMR_hyper.tsv"), stringsAsFactors = FALSE)
 top_dmrs <- head(top_dmrs[order(top_dmrs$qvalue), ], 20)
 
 cat(">>> Checking", nrow(top_dmrs), "top DMRs within individual longitudinal patients\n")
 
-# --- STEP 2: Compute methylation % at each DMR region for each patient's samples ---
 longitudinal_patients <- unique(meta$patient_id[meta$is_longitudinal_patient == "yes"])
 cat(">>> Longitudinal patients found:", paste(longitudinal_patients, collapse = ", "), "\n")
 
@@ -36,12 +35,9 @@ compute_region_methylation <- function(sample_id, region_chr, region_start, regi
 }
 
 results <- data.frame()
-
 for (patient in longitudinal_patients) {
   patient_samples <- meta[meta$patient_id == patient, ]
-  patient_samples$disease_stage <- factor(patient_samples$disease_stage,
-                                           levels = c("control", "CP", "AP", "BC"))
-  patient_samples <- patient_samples[order(patient_samples$disease_stage), ]
+  patient_samples <- patient_samples[order(match(patient_samples$disease_stage, c("control","CP","AP","BC"))), ]
 
   for (i in seq_len(nrow(top_dmrs))) {
     for (j in seq_len(nrow(patient_samples))) {
@@ -61,26 +57,53 @@ for (patient in longitudinal_patients) {
   }
 }
 
+results$disease_stage <- factor(results$disease_stage, levels = c("CP", "AP", "BC"))
+
 write.table(results, file.path(fig_dir, "longitudinal_validation.tsv"),
             sep = "\t", quote = FALSE, row.names = FALSE)
 
-# --- STEP 3: Plot ---
-p <- ggplot(results, aes(x = disease_stage, y = pct_methylation,
-                          group = interaction(patient_id, dmr_region),
-                          color = patient_id)) +
-  geom_line(alpha = 0.4) +
-  geom_point(aes(shape = therapy_at_sampling), size = 2) +
+region_check <- results %>%
+  group_by(patient_id, dmr_region) %>%
+  summarise(n_stages = n_distinct(disease_stage), .groups = "drop")
+cat(">>> Region-consistency check (should show 2-3 stages per patient per region):\n")
+print(table(region_check$patient_id, region_check$n_stages))
+
+patient_means <- results %>%
+  group_by(patient_id, disease_stage) %>%
+  summarise(mean_pct = mean(pct_methylation, na.rm = TRUE), .groups = "drop")
+
+p <- ggplot() +
+  geom_line(data = results,
+            aes(x = disease_stage, y = pct_methylation,
+                group = interaction(patient_id, dmr_region), color = patient_id),
+            alpha = 0.12, linewidth = 0.4) +
+  geom_line(data = patient_means,
+            aes(x = disease_stage, y = mean_pct, group = patient_id, color = patient_id),
+            linewidth = 1.4) +
+  geom_point(data = patient_means,
+             aes(x = disease_stage, y = mean_pct, color = patient_id),
+             size = 3) +
   labs(
     title = "Within-patient methylation trend across disease progression",
-    subtitle = "Top 20 CP-vs-BC DMRs, checked in each longitudinal patient's own samples",
-    x = "Disease stage", y = "% methylation in DMR region",
-    shape = "Therapy at sampling"
+    subtitle = "Bold line = mean of top 20 CP-vs-BC DMRs per patient; faint lines = individual DMRs",
+    x = "Disease stage (CP \u2192 AP \u2192 BC)", y = "% methylation", color = "Patient"
   ) +
-  theme_minimal(base_size = 12)
+  theme_minimal(base_size = 13)
 
 ggsave(file.path(fig_dir, "longitudinal_validation_plot.png"), p, width = 8, height = 6, dpi = 300)
 
-cat(">>> Done.\n")
-cat(">>> VERIFY: lines should trend upward as disease_stage progresses.\n")
-cat(">>> Shape aesthetic marks therapy-at-sampling — if trend only appears at\n")
-cat("    therapy-exposed points, discuss this as a confound in Discussion.\n")
+p_supp <- ggplot(patient_means %>%
+                    left_join(results %>% distinct(patient_id, disease_stage, therapy_at_sampling),
+                              by = c("patient_id", "disease_stage")),
+                  aes(x = disease_stage, y = mean_pct, group = patient_id)) +
+  geom_line(color = "grey40") +
+  geom_point(aes(shape = therapy_at_sampling), size = 3, color = "black") +
+  facet_wrap(~patient_id) +
+  labs(title = "Supplementary: therapy status at each timepoint (per patient)",
+       x = "Disease stage", y = "Mean % methylation", shape = "Therapy at sampling") +
+  theme_minimal(base_size = 12)
+
+ggsave(file.path(fig_dir, "longitudinal_validation_therapy_supplementary.png"), p_supp, width = 9, height = 7, dpi = 300)
+
+cat(">>> Done. Main plot + supplementary therapy plot saved.\n")
+cat(">>> VERIFY: x-axis should now read CP -> AP -> BC (left to right), not alphabetical.\n")

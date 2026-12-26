@@ -1,5 +1,5 @@
-# methylkit_dmr_single_comparison.R
-# Usage: Rscript methylkit_dmr_single_comparison.R control CP
+# 05_dmr_single_comparison.R
+# Usage: Rscript 05_dmr_single_comparison.R control CP
 #
 # Region-level (1000bp tiled) differential methylation analysis.
 # Same memory-safety principles as the DMC script: one comparison per run,

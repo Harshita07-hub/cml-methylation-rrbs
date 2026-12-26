@@ -1,4 +1,4 @@
-# 06_annotate_and_enrich.R
+# 07_annotate_and_enrich.R
 project_root <- "/home/qsbrp2022/CML_RRBS_EMTAB4341"
 
 suppressMessages({

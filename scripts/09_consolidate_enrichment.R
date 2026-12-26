@@ -1,4 +1,4 @@
-# 07_consolidate_enrichment.R
+# 09_consolidate_enrichment.R
 # Consolidates all *_GO_enrichment.tsv and *_KEGG_enrichment.tsv files
 # from results/methylkit/DMR_annotated/ into single summary tables.
 # Flags "thin" results (small input gene set, or single-gene-driven terms)
@@ -26,7 +26,7 @@ for (f in annot_files) {
   comp <- gsub("_annotated\\.tsv$", "", basename(f))
   df <- tryCatch(read.delim(f, stringsAsFactors = FALSE), error = function(e) NULL)
   if (is.null(df)) next
-  # matches the DIST_CUTOFF logic used in 06_annotate_and_enrich.R
+  # matches the DIST_CUTOFF logic used in 07_annotate_and_enrich.R
   n_genes <- if ("distance_to_gene" %in% names(df)) {
     length(unique(na.omit(df$nearest_gene_entrez[!is.na(df$distance_to_gene) &
                                                     df$distance_to_gene < 10000])))

@@ -1,4 +1,4 @@
-# 06b_promoter_cpgisland_check.R
+# 08_promoter_cpgisland_check.R
 project_root <- "/home/qsbrp2022/CML_RRBS_EMTAB4341"
 suppressMessages({
   library(GenomicRanges)

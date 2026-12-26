@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 08_annotate_gene_symbols.R
+# 10_annotate_gene_symbols.R
 #
 # Purpose:
 #   Har enrichment summary file mein geneID column (Entrez IDs, "/" separated)
